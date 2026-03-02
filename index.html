@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry Dash-like Game</title>
+    <style>
+        body { margin: 0; overflow: hidden; }
+        canvas { display: block; background: #f0f0f0; }
+        #game-over { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2em; display: none; }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <div id="game-over">Game Over</div>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const levels = 8;
+        let currentLevel = 0;
+        let gameOver = false;
+        const modes = ['cube', 'ship', 'wave'];
+        let currentMode = 0;
+        let player = { x: 50, y: 500, size: 30, gravity: 0, jump: -10 };
+        let objects = [];
+        let isJumping = false;
+
+        function startGame() {
+            document.addEventListener('keydown', (event) => {
+                if (event.code === 'Space') { jump(); }
+            });
+            requestAnimationFrame(gameLoop);
+        }
+
+        function jump() {
+            if (!isJumping) {
+                player.gravity = player.jump;
+                isJumping = true;
+            }
+        }
+
+        function gameLoop() {
+            if (gameOver) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            updatePlayer();
+            drawPlayer();
+            checkCollision();
+            if (currentLevel < levels) {
+                requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function updatePlayer() {
+            player.y += player.gravity;
+            player.gravity += 0.5;  
+            if (player.y >= 500) { player.y = 500; player.gravity = 0; isJumping = false; }
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = currentMode === 0 ? 'blue' : (currentMode === 1 ? 'green' : 'red');
+            ctx.fillRect(player.x, player.y - player.size, player.size, player.size);
+        }
+
+        function checkCollision() {
+            // Add collision detection for obstacles based on current level
+            if (player.x + player.size > canvas.width) {
+                currentLevel++;
+                player.x = 50;  // Reset player position for next level
+                if (currentLevel >= levels) {
+                    gameOver = true;
+                    document.getElementById('game-over').style.display = 'block';
+                }
+            }
+        }
+
+        startGame();
+    </script>
+</body>
+</html>
